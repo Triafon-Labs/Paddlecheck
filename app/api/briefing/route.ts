@@ -116,6 +116,9 @@ function buildConditionsParts(req: BriefingInputs): string {
   // Current-conditions readings (as opposed to forecast/outlook data) only
   // describe right now, so they're omitted entirely when it's dark and the
   // summary is for a future window instead – nothing here would apply.
+  // There's deliberately no river trend line: the gauge's change is over the
+  // past 8 hours, which the model read as a forecast, and a river that has
+  // risen can be about to fall. The hourly forecast carries the levels ahead.
   const lines: (string | null)[] = [
     currentTime ? `Current time: ${currentTime}` : null,
     period
@@ -123,22 +126,6 @@ function buildConditionsParts(req: BriefingInputs): string {
       : null,
     !currentlyDark && conditions.riverLevel !== undefined
       ? `River level: ${formatRiverLevel(conditions.riverLevel)}`
-      : null,
-    !currentlyDark && conditions.levelChange
-      ? (() => {
-          // Direction only, labelled as the past: levelChange is how far the
-          // gauge has moved over the last 8 hours. Given a figure, the model
-          // quoted it verbatim and called it the next 8 hours; the hourly
-          // forecast below already carries the levels to come.
-          const val = conditions.levelChange.value;
-          const trend =
-            Math.abs(val) <= THRESHOLDS.RIVER_LEVEL_TREND_THRESHOLD
-              ? "steady"
-              : val > 0
-                ? "rising"
-                : "falling";
-          return `River trend over the past 8 hours: ${trend}`;
-        })()
       : null,
     !currentlyDark && conditions.temperature !== undefined
       ? `Air temperature: ${formatTemperature(conditions.temperature)}`

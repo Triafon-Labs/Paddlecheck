@@ -90,6 +90,11 @@ thresholds:
   visibilityPoor: 1000 # metres – below this counts as fog
   # Also darkHourFraction: a forecast hour counts as dark when more than this
   # fraction of it is before sunrise or after sunset (0.25 = over 15 minutes).
+  # Metres the gauge has to move in 8 hours to read as rising or falling
+  # rather than steady. 5 cm rather than the default 10: Diglis weir holds
+  # the river at Worcester, so it moves slowly - over a week of readings, a
+  # 24 cm rise over a day only passed 10 cm in 8 hours halfway through.
+  levelTrend: 0.05
 
 # The scale conditions are rated on, best first – as many steps as your rules
 # have. The last step is reached only by the river passing its fromLevel or,

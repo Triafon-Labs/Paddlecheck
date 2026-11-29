@@ -126,12 +126,18 @@ function buildConditionsParts(req: BriefingInputs): string {
       : null,
     !currentlyDark && conditions.levelChange
       ? (() => {
+          // Direction only, labelled as the past: levelChange is how far the
+          // gauge has moved over the last 8 hours. Given a figure, the model
+          // quoted it verbatim and called it the next 8 hours; the hourly
+          // forecast below already carries the levels to come.
           const val = conditions.levelChange.value;
-          if (Math.abs(val) <= THRESHOLDS.RIVER_LEVEL_TREND_THRESHOLD) {
-            return "River trend: steady";
-          }
-          const trend = val > 0 ? "rising" : "falling";
-          return `River trend: ${val >= 0 ? "+" : ""}${formatRiverLevel(val)} over ${conditions.levelChange.period} (${trend})`;
+          const trend =
+            Math.abs(val) <= THRESHOLDS.RIVER_LEVEL_TREND_THRESHOLD
+              ? "steady"
+              : val > 0
+                ? "rising"
+                : "falling";
+          return `River trend over the past 8 hours: ${trend}`;
         })()
       : null,
     !currentlyDark && conditions.temperature !== undefined

@@ -146,7 +146,9 @@ export const THRESHOLDS = {
   VISIBILITY_POOR: CLUB.thresholds.visibilityPoor,
   THUNDERSTORM_CODES: [95, 96, 97, 98, 99],
   FOG_CODES: [40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
-  RIVER_LEVEL_TREND_THRESHOLD: 0.1,
+  // How far the club gauge has to move in 8 hours to count as rising or
+  // falling rather than steady (clubs/*.yaml: thresholds → levelTrend).
+  RIVER_LEVEL_TREND_THRESHOLD: CLUB.thresholds.levelTrend,
   // A forecast hour counts as dark - and takes the "Dark" step - when more
   // than this fraction of it falls before sunrise or after sunset. A quarter,
   // so an hour only counts as light when at least three quarters of it is:

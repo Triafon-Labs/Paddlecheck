@@ -226,9 +226,14 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "levelTrend": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "metres the river has to move in 8 hours to count as rising or falling"
         }
       },
-      "description": "(optional) Defaults: tempHigh 13, tempModerate 5, windHigh 15, visibilityPoor 1000, darkHourFraction 0.25."
+      "description": "(optional) Defaults: tempHigh 13, tempModerate 5, windHigh 15, visibilityPoor 1000, darkHourFraction 0.25, levelTrend 0.1."
     },
     "steps": {
       "type": "array",

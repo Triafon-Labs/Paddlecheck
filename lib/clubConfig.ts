@@ -71,6 +71,7 @@ export interface ClubConfig {
     windHigh: number;
     visibilityPoor: number;
     darkHourFraction: number;
+    levelTrend: number;
   };
   steps: StatusStep[];
   weatherTable: Record<string, Record<string, number[]>>;
@@ -106,6 +107,7 @@ const DEFAULTS = {
     windHigh: 15,
     visibilityPoor: 1000,
     darkHourFraction: 0.25,
+    levelTrend: 0.1,
   },
   conditionsKey: {
     tempWarm: "Warm. No temperature penalty applied.",
@@ -543,6 +545,7 @@ const parse = (raw: unknown): ClubConfig => {
       "windHigh",
       "visibilityPoor",
       "darkHourFraction",
+      "levelTrend",
     ],
     "thresholds"
   );
@@ -586,6 +589,7 @@ const parse = (raw: unknown): ClubConfig => {
     windHigh: threshold("windHigh"),
     visibilityPoor: threshold("visibilityPoor"),
     darkHourFraction: threshold("darkHourFraction"),
+    levelTrend: threshold("levelTrend"),
   };
   const steps = parseSteps(root.steps);
   const stepNames = steps.map((s) => s.name);
@@ -608,6 +612,11 @@ const parse = (raw: unknown): ClubConfig => {
     problem(
       "thresholds → darkHourFraction",
       `must be a fraction of an hour from 0 up to (not including) 1 – e.g. 0.25 for 15 minutes, found ${t.darkHourFraction}`
+    );
+  if (t.levelTrend <= 0)
+    problem(
+      "thresholds → levelTrend",
+      `must be more than 0 metres – e.g. 0.1 for 10 cm, found ${t.levelTrend}`
     );
   if (t.windHigh <= 0)
     problem("thresholds → windHigh", "must be more than 0 mph");

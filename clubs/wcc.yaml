@@ -40,6 +40,9 @@ club:
   feedbackUrl: https://github.com/Triafon-Labs/Paddlecheck/issues
   # The "Useful Links" section in Settings. (optional)
   usefulLinks:
+    # The sister app: sewage spills and water quality on the same stretch.
+    - name: Severnwatch – River Severn water quality at Worcester
+      url: https://severnwatch.vercel.app
     - name: River Severn level at Worcester (Barbourne)
       url: https://check-for-flooding.service.gov.uk/station/2092
     - name: River Severn level at Bewdley

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.6.0](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.5.6...paddlecheck-v2.6.0) (2026-11-29)
+
+### Features
+
+* let each club set how far the river moves to count as rising ([#20](https://github.com/Triafon-Labs/Paddlecheck/issues/20)) ([7a26dac](https://github.com/Triafon-Labs/Paddlecheck/commit/7a26dac93477b9e1181154ae9bb9335f5bca148e))
+
 ## [2.5.6](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.5.5...paddlecheck-v2.5.6) (2026-11-28)
 
 ### Documentation

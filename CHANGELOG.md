@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.6.1](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.6.0...paddlecheck-v2.6.1) (2026-11-29)
+
+### Bug Fixes
+
+* drop the past-8h river trend from the AI briefing ([#22](https://github.com/Triafon-Labs/Paddlecheck/issues/22)) ([58d1056](https://github.com/Triafon-Labs/Paddlecheck/commit/58d105609557493d10d2fb26bb81549f88d426d5))
+
 ## [2.6.0](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.5.6...paddlecheck-v2.6.0) (2026-11-29)
 
 ### Features

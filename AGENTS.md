@@ -149,7 +149,7 @@ lib/
   paddlingMatrix.ts      Applies WHO_CAN_PADDLE + WHO_CAN_PADDLE_EXTRAS (config) for a status and river level
   usePaddlerLevel.ts     The paddler level from Settings, kept in step across components and tabs
   buildKayakData.ts      Pure: raw sources → current conditions + 5-day hourly forecast (client and /api/briefing)
-  briefingInputs.ts      Pure: conditions + forecast → what the AI briefing is written from (server only)
+  briefingInputs.ts      Pure: conditions + forecast → the one or two facts the AI briefing is written from (server only)
   hooks.ts               useKayakData hook – fetching, fallbacks and state; calls buildKayakData
   KayakDataContext.tsx   React Context wrapping the hook for component tree access
   useBriefing.ts         AI briefing request (sends only the model) and state

@@ -6,155 +6,68 @@ import {
   BRIEFING_UNAVAILABLE,
   buildBriefingInputs,
 } from "@/lib/briefingInputs";
-import { degreesToCompass } from "@/lib/weather";
 import {
   londonNow,
   isWarningActiveNow,
   formatWarningTime,
 } from "@/lib/warnings";
 import {
-  THRESHOLDS,
-  VISIBILITY_DESCRIPTIONS,
   DEFAULT_AI_MODEL,
   ALLOWED_AI_MODELS,
   WARNING_AREA,
-  STATUS_STEPS,
 } from "@/lib/config";
-import {
-  formatRiverLevel,
-  formatTemperature,
-  formatWindSpeed,
-} from "@/lib/units";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
 
 // ── Prompt ────────────────────────────────────────────────────────────────────
 
-// The club's own words for each river level band (riverReason in clubs/*.yaml),
-// so the model doesn't judge "high" by how big the number sounds. The first
-// step has no riverReason and the top one is only ever the worst.
-const RIVER_BANDS = STATUS_STEPS.map((step, i) => {
-  if (i === 0)
-    return `below ${formatRiverLevel(STATUS_STEPS[1]?.fromLevel ?? 0)} is normal`;
-  const words =
-    i === STATUS_STEPS.length - 1
-      ? "dangerously high"
-      : (step.riverReason ?? "elevated").toLowerCase();
-  return `from ${formatRiverLevel(step.fromLevel)} ${words}`;
-}).join("; ");
-
+// The model is handed only the one or two facts worth saying
+// (pickBriefingFocus, lib/briefingInputs.ts), already labelled with the
+// club's own judgement - "cool for paddling", "windy for paddling", "slightly
+// elevated for the club's gauge" - so all it has to do is word them. Earlier
+// versions gave it every reading and the hourly table and asked it to choose
+// and to judge by the club's thresholds; it read everything out and called
+// 9°C "mild" anyway.
 const BRIEFING_PROMPT = `\
-You are writing a short summary of river and weather conditions for members of a canoe club, in the style of a weather app's AI summary (e.g. "Pleasant, partly cloudy morning, and it will stay dry throughout the day.").
+Write a two-sentence conditions summary for a canoe club's app, like the one-line summary at the top of a weather app. Use only the facts given below, one sentence for each, in the order given. If only one fact is given, write one sentence.
 
-Write up to three short, natural sentences summarising conditions across the period the data names ("Period to summarise"): the rest of today, or, if it's currently dark, the next daylight window - later today or tomorrow.
+Rules:
+- Each fact ends with a judgement ("cool for paddling", "windy for paddling", "slightly elevated for the club's gauge"). Keep its meaning but say it naturally ("a little above normal", "a cool day", "a blustery afternoon") - don't copy it word for word, and never contradict it. A cool or cold day is never "mild", "pleasant" or "warm".
+- Quote figures exactly as written: "9°C", "1.20 m", "18 mph". Turn clock times into plain words ("by mid-afternoon", "until about 3pm", "this evening").
+- Write wind direction the British way: "a north-westerly", "a southerly breeze".
+- Don't mention anything not in the facts, and don't say whether to paddle - the app's status rating does that.
+- If the period isn't "the rest of today", start by naming it ("Tomorrow, ...", "Later today, ...").
+- If a Met Office warning is listed, add one short sentence for it, saying whether it's in force now or still to come.
+- British English, plain and friendly. No headings, quote marks or preamble.
 
-Unless that period is the rest of today, your first sentence must open by naming it: "Tomorrow, the river stays low...", "Later today...". Every figure and time of day you then mention (morning, mid-afternoon, evening) belongs to that period, so the reader is never left working out which day they apply to - "levels stay low, around 0.33 m in the morning" is wrong when the morning in question is tomorrow's. Naming the period once at the start is enough; don't repeat it in every sentence.
-
-Ground it in conditions at the start of that period (or right now, if summarising today), then say how they trend if they change - e.g. "breezy at the moment, easing off later", "the river is around 0.80 m, rising towards 1.50 m by evening", or "temperatures reaching up to 22°C by mid-afternoon" (a single peak figure, not a range). Pick the one or two most notable factors (wind, rain, river level, temperature) and genuinely leave the others out - every figure is already shown elsewhere in the app, so nothing is lost. If a second point earns its place, give it its own short sentence rather than chaining clauses with commas or semicolons. Don't enumerate individual hours. Ensure the sentences flow naturally together.
-
-When referring to wind direction, use natural British English phrasing (e.g. "a southerly wind", "a south-westerly breeze", or "wind from the south-west"). Never use repetitive or garbled directional phrases such as "a south south wind" or "south south-westerly".
-
-Quote figures exactly as the data writes them - "22°C", "0.33 m", "12 mph" - spacing included: no space before °C, a space before m and mph. Never soften a figure into a vague band: "mid-30s", "the high teens", "around 30-odd degrees" are all wrong, and a band with a unit attached ("mid-30s°C") doubly so. A figure not worth stating precisely is better left out than blurred.
-
-Describe temperature and wind by the club's thresholds rather than everyday weather-app norms - paddlers end up wet, so cold matters more on the water than on land. Below ${formatTemperature(THRESHOLDS.TEMP_HIGH)} is cool, never "mild" or "warm"; at or below ${formatTemperature(THRESHOLDS.TEMP_MODERATE)} is cold, with a risk of cold water shock. Sustained wind above ${formatWindSpeed(THRESHOLDS.WIND_HIGH)} is strong for paddling - call it windy, not a breeze. Describe the river level by the club's gauge, not by how big the number sounds: ${RIVER_BANDS}. These are for choosing your words only - never quote a threshold or band in the summary ("staying below the ${formatTemperature(THRESHOLDS.TEMP_HIGH)} threshold" is wrong).
-
-Only mention a weather warning if it's one of the official Met Office warnings supplied in the data and it's active or upcoming in the period you're summarising. Each warning is labelled "(currently active)" or "(upcoming - not yet in force)" - trust that label rather than working out timing from the dates yourself, and if it's upcoming, make that clear rather than implying it applies right now. Every warning supplied falls in the period you're summarising, so time it against that period - "an amber heat warning comes into force tomorrow morning", never by weekday ("from Thursday morning"), which sounds like a different day again.
-
-Don't pass verdicts on whether or where to paddle ("a great day for a paddle") - the app's status rating covers that.
-
-Write only the summary - no headings, labels, or quote marks. Use British English (favourable, metres, colour) and a friendly, accessible tone for members ranging from beginners to experienced paddlers.`;
+Examples of the style wanted (the facts behind them differ from yours):
+Light drizzle keeps going until about 3pm, then it dries up. The river is a little above normal at 1.20 m and holding steady.
+A blustery afternoon, with a south-westerly gusting to 32 mph around 2pm. The river is rising, from 1.10 m to 1.45 m by early evening.
+Tomorrow starts cold at 3°C, warming only to 6°C by early afternoon. The river stays steady at its normal level around 0.45 m.`;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// Spelled-out compass directions: the model garbles bare abbreviations when
-// turning them into prose ("west-westerly"), so hand it the words instead.
-const COMPASS_WORDS: Record<string, string> = {
-  N: "north",
-  NE: "north-east",
-  E: "east",
-  SE: "south-east",
-  S: "south",
-  SW: "south-west",
-  W: "west",
-  NW: "north-west",
-};
-
 function buildConditionsParts(req: BriefingInputs): string {
-  const {
-    conditions,
-    hourlyForecast,
-    currentlyDark,
-    currentTime,
-    period,
-    outlook,
-  } = req;
-
-  const compass =
-    conditions.windDirection !== undefined
-      ? degreesToCompass(conditions.windDirection)
-      : null;
-  const windDir = compass ? (COMPASS_WORDS[compass] ?? compass) : null;
+  const { conditions, currentTime, period, focus } = req;
 
   const now = londonNow();
   const weatherWarnings = conditions.warnings?.length
-    ? `Met Office weather warnings for ${WARNING_AREA}:\n${conditions.warnings
+    ? `Met Office warnings for ${WARNING_AREA}:\n${conditions.warnings
         .map((w) => {
           const status = isWarningActiveNow(w, now)
-            ? "currently active"
-            : "upcoming - not yet in force";
-          return `- ${w.severity} ${w.type} (${status}): ${w.headline}. Valid: ${formatWarningTime(w.validFromISO, w.validFrom)} to ${formatWarningTime(w.validToISO, w.validTo)}`;
+            ? "in force now"
+            : "not yet in force";
+          return `- ${w.severity} ${w.type} warning (${status}), ${formatWarningTime(w.validFromISO, w.validFrom)} to ${formatWarningTime(w.validToISO, w.validTo)}`;
         })
-        .join("\n")}${
-        // Every warning here has already been filtered to the day being
-        // summarised, so a weekday name only makes it sound like some other day.
-        period
-          ? `\nAll of these fall within ${period}, so pin a warning's timing to that period rather than naming its weekday.`
-          : ""
-      }`
+        .join("\n")}`
     : null;
 
-  // Current-conditions readings (as opposed to forecast/outlook data) only
-  // describe right now, so they're omitted entirely when it's dark and the
-  // summary is for a future window instead – nothing here would apply.
-  // There's deliberately no river trend line: the gauge's change is over the
-  // past 8 hours, which the model read as a forecast, and a river that has
-  // risen can be about to fall. The hourly forecast carries the levels ahead.
   const lines: (string | null)[] = [
-    currentTime ? `Current time: ${currentTime}` : null,
-    period
-      ? `Period to summarise: ${period}, daylight hours only. Every forecast figure below falls in this period, so any time of day you mention in the summary refers to it.`
-      : null,
-    !currentlyDark && conditions.riverLevel !== undefined
-      ? `River level: ${formatRiverLevel(conditions.riverLevel)}`
-      : null,
-    !currentlyDark && conditions.temperature !== undefined
-      ? `Air temperature: ${formatTemperature(conditions.temperature)}`
-      : null,
-    !currentlyDark && conditions.windSpeed !== undefined
-      ? `Wind: ${formatWindSpeed(conditions.windSpeed)}${windDir ? ` from the ${windDir}` : ""}`
-      : null,
-    !currentlyDark && conditions.rain
-      ? `Rain: ${conditions.weatherDescription || "yes"}`
-      : null,
-    !currentlyDark &&
-    conditions.visibilityDescription &&
-    conditions.visibility !== undefined &&
-    conditions.visibility < VISIBILITY_DESCRIPTIONS.MODERATE.min
-      ? `Visibility: ${conditions.visibilityDescription}`
-      : null,
-    hourlyForecast
-      ? `Hour-by-hour forecast for ${period ?? "the summarised daylight window"}:\n${hourlyForecast}`
-      : null,
-    currentlyDark && outlook
-      ? `It is currently dark. The outlook for ${outlook.dayLabel} is: ${outlook.rangesText}.`
-      : null,
-    currentlyDark && !outlook
-      ? `It is currently dark and no daytime forecast is available.`
-      : null,
+    `Current time: ${currentTime}`,
+    `Period: ${period ?? "right now"} (daylight hours only)`,
+    `Facts:\n${focus.map((f) => `- ${f}`).join("\n")}`,
     weatherWarnings,
   ];
 
-  return lines.filter(Boolean).join("\n");
+  return lines.filter(Boolean).join("\n\n");
 }
 
 /** Strips <think>…</think> blocks from a streaming Groq response. */
@@ -256,10 +169,9 @@ async function summaryCacheKey(
   void _lastUpdated;
   const input = JSON.stringify({
     conditions,
-    hourlyForecast: inputs.hourlyForecast,
     currentlyDark: inputs.currentlyDark,
     period: inputs.period,
-    outlook: inputs.outlook,
+    focus: inputs.focus,
     model,
   });
   const digest = await crypto.subtle.digest(
@@ -355,8 +267,8 @@ export async function POST(request: Request) {
   const client = new Groq();
   const groqStream = await client.chat.completions.create({
     model,
-    temperature: 0.7,
-    top_p: 0.95,
+    // Low: the facts are fixed, so there's nothing for variety to add but drift.
+    temperature: 0.3,
     max_tokens: 2048,
     reasoning_effort: "medium",
     stream: true,

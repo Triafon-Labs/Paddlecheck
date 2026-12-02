@@ -269,7 +269,6 @@ export const buildKayakData = (
         windSpeed: futureWeatherData.hourly.wind_speed_10m[index],
         windGust: futureWeatherData.hourly.wind_gusts_10m[index],
         rainWhileWarm: forecastRainWhileWarm,
-        rain: forecastConditions.rain,
         weatherDescription: getWeatherDescription(
           futureWeatherData.hourly.weather_code[index]
         ),

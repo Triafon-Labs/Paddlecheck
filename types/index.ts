@@ -191,9 +191,6 @@ export interface ForecastGraphDataPoint {
   windSpeed?: number;
   windGust?: number;
   rainWhileWarm?: boolean;
-  // Rain, drizzle, showers or snow that hour (isRainy), whatever the
-  // temperature - unlike the "Rain" reason, which only counts below TEMP_HIGH.
-  rain?: boolean;
   weatherDescription?: string;
 }
 

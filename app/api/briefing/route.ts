@@ -13,6 +13,7 @@ import {
   formatWarningTime,
 } from "@/lib/warnings";
 import {
+  THRESHOLDS,
   VISIBILITY_DESCRIPTIONS,
   DEFAULT_AI_MODEL,
   ALLOWED_AI_MODELS,
@@ -40,6 +41,8 @@ Ground it in conditions at the start of that period (or right now, if summarisin
 When referring to wind direction, use natural British English phrasing (e.g. "a southerly wind", "a south-westerly breeze", or "wind from the south-west"). Never use repetitive or garbled directional phrases such as "a south south wind" or "south south-westerly".
 
 Quote figures exactly as the data writes them - "22°C", "0.33 m", "12 mph" - spacing included: no space before °C, a space before m and mph. Never soften a figure into a vague band: "mid-30s", "the high teens", "around 30-odd degrees" are all wrong, and a band with a unit attached ("mid-30s°C") doubly so. A figure not worth stating precisely is better left out than blurred.
+
+Describe temperature and wind by the club's thresholds rather than everyday weather-app norms - paddlers end up wet, so cold matters more on the water than on land. Below ${formatTemperature(THRESHOLDS.TEMP_HIGH)} is cool, never "mild" or "warm"; at or below ${formatTemperature(THRESHOLDS.TEMP_MODERATE)} is cold, with a risk of cold water shock. Sustained wind above ${formatWindSpeed(THRESHOLDS.WIND_HIGH)} is strong for paddling - call it windy, not a breeze. These are for choosing your words only - never quote a threshold in the summary ("staying below the ${formatTemperature(THRESHOLDS.TEMP_HIGH)} threshold" is wrong).
 
 Only mention a weather warning if it's one of the official Met Office warnings supplied in the data and it's active or upcoming in the period you're summarising. Each warning is labelled "(currently active)" or "(upcoming - not yet in force)" - trust that label rather than working out timing from the dates yourself, and if it's upcoming, make that clear rather than implying it applies right now. Every warning supplied falls in the period you're summarising, so time it against that period - "an amber heat warning comes into force tomorrow morning", never by weekday ("from Thursday morning"), which sounds like a different day again.
 

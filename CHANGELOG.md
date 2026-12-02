@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.6.2](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.6.1...paddlecheck-v2.6.2) (2026-12-02)
+
+### Bug Fixes
+
+* drop the river level bands from the AI briefing prompt ([#24](https://github.com/Triafon-Labs/Paddlecheck/issues/24)) ([a0e5238](https://github.com/Triafon-Labs/Paddlecheck/commit/a0e5238a96f70cc70093171b3f319cd617f38d7b))
+
 ## [2.6.1](https://github.com/Triafon-Labs/Paddlecheck/compare/paddlecheck-v2.6.0...paddlecheck-v2.6.1) (2026-11-29)
 
 ### Bug Fixes
